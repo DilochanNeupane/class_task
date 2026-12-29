@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:provider/provider.dart';
+import 'package:task_1/login_screen.dart';
+import 'package:task_1/viewmodel/user_view_model.dart';
 
 class profile extends StatefulWidget {
   const profile({super.key});
@@ -16,7 +20,30 @@ class _profileState extends State<profile> {
         title: Text("Dilochan"),
         leading: Icon(Icons.arrow_back),
         actions: [
-          Icon(Icons.more_horiz, size: 30,)
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_horiz, size: 30),
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'logout', child: Text('Logout')),
+            ],
+            onSelected: (value) async {
+              if (value != 'logout') return;
+              final vm = context.read<UserViewModel>();
+              if (vm.loading == true) return;
+
+              final navigator = Navigator.of(context);
+              final success = await vm.signOut();
+              if (!navigator.mounted) return;
+
+              if (success) {
+                navigator.pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (context) => const login_screen()),
+                  (route) => false,
+                );
+              } else {
+                Fluttertoast.showToast(msg: vm.error.toString());
+              }
+            },
+          ),
         ],
       ),
       body: Column(
